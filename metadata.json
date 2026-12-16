@@ -1,0 +1,6 @@
+{
+  "name": "Digital Logic Lab: Universal Gates & VHDL",
+  "description": "Interactive Digital Logic Design Lab bench featuring truth tables, timing diagrams, universal NAND/NOR gate conversions, VHDL code generators, and boolean expression minimizers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
