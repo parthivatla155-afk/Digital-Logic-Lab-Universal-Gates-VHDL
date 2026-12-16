@@ -25,7 +25,7 @@ import {
   Settings2
 } from 'lucide-react';
 
-type TabType = 'overview' | 'universal' | 'expressions' | 'timing' | 'tutor';
+type TabType = 'overview' | 'universal' | 'expressions' | 'timing' | 'notes' | 'tutor';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabType>('overview');
@@ -73,6 +73,12 @@ export default function App() {
               label="Timing Diagrams" 
             />
             <NavButton 
+              active={activeTab === 'notes'} 
+              onClick={() => setActiveTab('notes')} 
+              icon={<FileText className="w-4 h-4" />} 
+              label="My Lab Record" 
+            />
+            <NavButton 
               active={activeTab === 'tutor'} 
               onClick={() => setActiveTab('tutor')} 
               icon={<Sparkles className="w-4 h-4" />} 
@@ -84,9 +90,10 @@ export default function App() {
         {/* Mobile Navigation Bar */}
         <div className="md:hidden flex overflow-x-auto px-4 py-2 bg-slate-900/90 border-t border-slate-800 space-x-2">
           <MobileNavButton active={activeTab === 'overview'} onClick={() => setActiveTab('overview')} label="Manual" />
-          <MobileNavButton active={activeTab === 'universal'} onClick={() => setActiveTab('universal')} label="Universal Gates" />
-          <MobileNavButton active={activeTab === 'expressions'} onClick={() => setActiveTab('expressions')} label="Boolean/VHDL" />
+          <MobileNavButton active={activeTab === 'universal'} onClick={() => setActiveTab('universal')} label="Universal" />
+          <MobileNavButton active={activeTab === 'expressions'} onClick={() => setActiveTab('expressions')} label="Boolean" />
           <MobileNavButton active={activeTab === 'timing'} onClick={() => setActiveTab('timing')} label="Timing" />
+          <MobileNavButton active={activeTab === 'notes'} onClick={() => setActiveTab('notes')} label="My Notes" />
           <MobileNavButton active={activeTab === 'tutor'} onClick={() => setActiveTab('tutor')} label="AI Tutor" />
         </div>
       </header>
@@ -97,6 +104,7 @@ export default function App() {
         {activeTab === 'universal' && <UniversalGatesTab />}
         {activeTab === 'expressions' && <BooleanExpressionsTab />}
         {activeTab === 'timing' && <TimingDiagramTab />}
+        {activeTab === 'notes' && <HandwrittenNotesTab />}
         {activeTab === 'tutor' && <AITutorTab />}
       </main>
 
@@ -994,6 +1002,109 @@ function AITutorTab() {
           </button>
         </form>
       </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------
+// 6. HANDWRITTEN LAB NOTES TAB
+// ---------------------------------------------------------
+function HandwrittenNotesTab() {
+  const notesList = [
+    {
+      title: "Objective 1 (a): AND Gate using NAND Gate",
+      path: "/public/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.11.36_PM__1__86eebf8b.jpeg",
+      desc: "Handwritten VHDL entity/architecture and schematic for AND gate using NAND."
+    },
+    {
+      title: "Objective 1 (b): OR Gate using NAND Gate",
+      path: "/public/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.11.36_PM_1e8beab6.jpeg",
+      desc: "Handwritten VHDL behavioral model and schematic network using NAND gates for OR operation."
+    },
+    {
+      title: "Objective 1 (c): NOT Gate using NAND Gate",
+      path: "/public/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.11.35_PM__3__193444fe.jpeg",
+      desc: "Single-input NAND gate inverter (NOT) VHDL code and schematic."
+    },
+    {
+      title: "Objective 1 (d): XOR Gate using NAND Gate",
+      path: "/public/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.11.35_PM__2__ef9c3139.jpeg",
+      desc: "Multi-gate NAND network realizing XOR logic with VHDL architecture."
+    },
+    {
+      title: "Post-Lab 1 & Objective 3: Boolean Expressions (NAND)",
+      path: "/public/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.11.34_PM_e9e6988a.jpeg",
+      desc: "VHDL dataflow model for boolean expression using NAND gates."
+    },
+    {
+      title: "Post-Lab 2: Boolean Expression (NOR)",
+      path: "/public/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.11.35_PM__1__947fe273.jpeg",
+      desc: "VHDL dataflow model for boolean expression using NOR gates."
+    },
+    {
+      title: "Post-Lab 3: Boolean Expression Dataflow (Continuation)",
+      path: "/public/assets/aistudio/WhatsApp_Image_2026-12-16_at_12.11.35_PM_708ee395.jpeg",
+      desc: "Additional handwritten VHDL dataflow notes and truth table derivations."
+    }
+  ];
+
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl">
+        <h2 className="text-xl font-bold text-white">My Handwritten Lab Record Notes</h2>
+        <p className="text-xs sm:text-sm text-slate-400 mt-1">
+          Your uploaded lab notebook entries for Lab 2 VHDL code and universal gate schematics. Click any card to inspect.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {notesList.map((note, idx) => (
+          <div 
+            key={idx}
+            onClick={() => setSelectedImage(note.path)}
+            className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-lg hover:border-indigo-500/50 transition-all cursor-pointer group flex flex-col"
+          >
+            <div className="aspect-[4/3] bg-slate-950 overflow-hidden relative">
+              <img 
+                src={note.path} 
+                alt={note.title}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+              <div className="absolute inset-0 bg-indigo-950/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <span className="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-semibold shadow-md">View Fullscreen</span>
+              </div>
+            </div>
+            <div className="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 className="font-bold text-white text-sm">{note.title}</h3>
+                <p className="text-xs text-slate-400 mt-1">{note.desc}</p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Fullscreen Image Modal */}
+      {selectedImage && (
+        <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="relative max-w-4xl w-full max-h-[90vh] bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col shadow-2xl">
+            <div className="flex items-center justify-between p-4 border-b border-slate-800 bg-slate-950">
+              <span className="text-sm font-bold text-white">Notebook Page Preview</span>
+              <button
+                onClick={() => setSelectedImage(null)}
+                className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-medium"
+              >
+                Close (Esc)
+              </button>
+            </div>
+            <div className="p-4 overflow-auto flex-1 flex items-center justify-center bg-slate-950">
+              <img src={selectedImage} alt="Handwritten Note Full" className="max-h-[75vh] object-contain rounded-lg border border-slate-800" />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
