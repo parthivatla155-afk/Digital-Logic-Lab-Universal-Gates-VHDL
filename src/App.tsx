@@ -26,7 +26,7 @@ import {
 type TabType = 'overview' | 'universal' | 'expressions' | 'tables' | 'timing' | 'notes' | 'tutor';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<TabType>('tables');
+  const [activeTab, setActiveTab] = useState<TabType>('notes');
 
   return (
     <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
@@ -41,7 +41,7 @@ export default function App() {
               <h1 className="font-bold text-lg text-slate-900 tracking-tight">
                 Digital Logic Lab (EET1211)
               </h1>
-              <p className="text-xs text-slate-500">Lab 2: Universal Gates & Boolean Expressions in VHDL</p>
+              <p className="text-xs text-slate-500">Lab 2: Universal Gates & Boolean Expressions in VHDL (User's Notebook Match)</p>
             </div>
           </div>
 
@@ -214,45 +214,12 @@ function LabOverviewTab() {
           </ul>
         </div>
       </div>
-
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-          <div className="flex items-center space-x-3">
-            <div className="p-2.5 rounded-xl bg-blue-50 text-blue-600 border border-blue-100">
-              <FileText className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-slate-900">Original Laboratory Manual Document</h3>
-              <p className="text-xs text-slate-500">Lab_2_DLDEET1211-1_7e902a0a.pdf</p>
-            </div>
-          </div>
-          <a
-            href="/public/assets/aistudio/Lab_2_DLDEET1211-1_7e902a0a.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-medium transition-all shadow-sm"
-          >
-            <Download className="w-4 h-4" />
-            <span>Open PDF Manual</span>
-          </a>
-        </div>
-
-        <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50 p-4">
-          <div className="aspect-[4/3] w-full flex flex-col items-center justify-center text-center p-6">
-            <FileText className="w-16 h-16 text-indigo-500/40 mb-4 animate-pulse" />
-            <h4 className="text-slate-900 font-medium text-lg">Siksha 'O' Anusandhan University Lab Sheet Loaded</h4>
-            <p className="text-slate-500 text-sm max-w-md mt-2">
-              The official lab manual PDF is available in the workspace. Use the truth tables tab to view boolean expressions and truth tables for all questions.
-            </p>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
 
 // ---------------------------------------------------------
-// 2. UNIVERSAL GATES TAB (NAND & NOR realizations)
+// 2. UNIVERSAL GATES TAB (Matching User's Handwritten VHDL)
 // ---------------------------------------------------------
 type GateType = 'AND' | 'OR' | 'NOT' | 'XOR' | 'XNOR';
 type UniversalType = 'NAND' | 'NOR';
@@ -272,26 +239,64 @@ function UniversalGatesTab() {
         case 'NOT':
           return {
             output: !a,
-            description: 'Implemented using a single NAND gate with tied inputs: NOT(A) = (A NAND A).',
-            vhdlSnippet: 'Z <= not (A and A); -- or simply not A',
-            schematic: 'A ──[ NAND ]── Z (!A)'
+            description: 'From User Notebook (c) NOT Gate using NAND Gate: architecture Dataflow of NOT-NAND is begin x <= a nand a; end Dataflow;',
+            vhdlSnippet: `library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity NOT_NAND is
+    Port ( a : in std_logic;
+           x : out std_logic );
+end NOT_NAND;
+
+architecture Dataflow of NOT_NAND is
+begin
+    x <= a nand a;
+end Dataflow;`,
+            schematic: 'A ──[ NAND ]── x (!A)'
           };
         case 'AND':
           const nand1 = !(a && b);
           return {
             output: !(nand1 && nand1),
-            description: 'Implemented with two NAND gates: AND(A,B) = NOT(A NAND B). First NAND computes A NAND B, second NAND inverts it.',
-            vhdlSnippet: 'signal s1: std_logic;\n...\ns1 <= not (A and B);\nZ <= not (s1 and s1);',
-            schematic: 'A,B ──[ NAND ]──(s1)──[ NAND ]── Z (A AND B)'
+            description: "From User Notebook Objectives 1(a) AND Gate using NAND: y <= x nand x where x <= a nand b;",
+            vhdlSnippet: `library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity AND_NAND is
+    Port ( a, b : in STD_LOGIC;
+           y : out STD_LOGIC );
+end AND_NAND;
+
+architecture Behavioral of AND_NAND is
+    signal x : STD_LOGIC;
+begin
+    x <= a nand b;
+    y <= x nand x;
+end Behavioral;`,
+            schematic: 'A,B ──[ NAND ]──(x)──[ NAND ]── y (A AND B)'
           };
         case 'OR':
           const notA = !a;
           const notB = !b;
           return {
             output: !(notA && notB),
-            description: 'Implemented with three NAND gates: OR(A,B) = A\' NAND B\'. Inputs A and B are inverted first using NAND inverters.',
-            vhdlSnippet: 'signal na, nb: std_logic;\n...\nna <= not (A and A);\nnb <= not (B and B);\nZ <= not (na and nb);',
-            schematic: 'A ──[NAND]──(nA)\n                \\──[NAND]── Z (A OR B)\nB ──[NAND]──(nB)──/'
+            description: "From User Notebook b) OR Gate using NAND: x1 <= a nand a; x2 <= b nand b; y <= x1 nand x2;",
+            vhdlSnippet: `library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity OR_NAND is
+    Port ( a, b : in STD_LOGIC;
+           y : out STD_LOGIC );
+end OR_NAND;
+
+architecture Behavioral of OR_NAND is
+    signal x1, x2 : STD_LOGIC;
+begin
+    x1 <= a nand a;
+    x2 <= b nand b;
+    y  <= x1 nand x2;
+end Behavioral;`,
+            schematic: 'A ──[NAND]──(x1)\n                \\──[NAND]── y (A OR B)\nB ──[NAND]──(x2)──/'
           };
         case 'XOR':
           const abNand = !(a && b);
@@ -299,17 +304,48 @@ function UniversalGatesTab() {
           const t2 = !(b && abNand);
           return {
             output: !(t1 && t2),
-            description: 'Implemented with 4 NAND gates: XOR(A,B) = AB\' + A\'B.',
-            vhdlSnippet: 'signal n1, n2, n3: std_logic;\n...\nn1 <= not (A and B);\nn2 <= not (A and n1);\nn3 <= not (B and n1);\nZ <= not (n2 and n3);',
-            schematic: 'A,B ──[4-NAND Network]── Z (A XOR B)'
+            description: "From User Notebook d) XOR Gate using NAND: x1 <= a nand b; x2 <= a nand x1; x3 <= b nand x1; y <= x2 nand x3;",
+            vhdlSnippet: `library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity XOR_NAND is
+    Port ( a, b : in STD_LOGIC;
+           y : out STD_LOGIC );
+end XOR_NAND;
+
+architecture Behavioral of XOR_NAND is
+    signal x1, x2, x3 : STD_LOGIC;
+begin
+    x1 <= a nand b;
+    x2 <= a nand x1;
+    x3 <= b nand x1;
+    y  <= x2 nand x3;
+end Behavioral;`,
+            schematic: 'A,B ──[4-NAND Network]── y (A XOR B)'
           };
         case 'XNOR':
-          const xorVal = !((!(a && !( !(a && b) ))) && (!(b && !( !(a && b) ))));
+          const xnorVal = a === b;
           return {
-            output: !xorVal,
-            description: 'Implemented using NAND gates followed by an inverter or direct 5-NAND network for XNOR.',
-            vhdlSnippet: 'signal xor_out: std_logic;\n...\nZ <= not xor_out;',
-            schematic: 'A,B ──[XOR Network]──[NAND Inverter]── Z (A XNOR B)'
+            output: xnorVal,
+            description: 'XNOR gate using NAND gate network.',
+            vhdlSnippet: `library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity XNOR_NAND is
+    Port ( a, b : in STD_LOGIC;
+           y : out STD_LOGIC );
+end XNOR_NAND;
+
+architecture Behavioral of XNOR_NAND is
+    signal x1, x2, x3, x4 : STD_LOGIC;
+begin
+    x1 <= a nand b;
+    x2 <= a nand x1;
+    x3 <= b nand x1;
+    x4 <= x2 nand x3;
+    y  <= x4 nand x4;
+end Behavioral;`,
+            schematic: 'A,B ──[4-NAND Network]── y (A XNOR B)'
           };
       }
     } else {
@@ -317,47 +353,109 @@ function UniversalGatesTab() {
         case 'NOT':
           return {
             output: !a,
-            description: 'Implemented using a single NOR gate with tied inputs: NOT(A) = (A NOR A).',
-            vhdlSnippet: 'Z <= not (A or A);',
-            schematic: 'A ──[ NOR ]── Z (!A)'
+            description: 'NOT gate using NOR: x <= a nor a;',
+            vhdlSnippet: `library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity NOT_NOR is
+    Port ( a : in STD_LOGIC;
+           x : out STD_LOGIC );
+end NOT_NOR;
+
+architecture Dataflow of NOT_NOR is
+begin
+    x <= a nor a;
+end Dataflow;`,
+            schematic: 'A ──[ NOR ]── x (!A)'
           };
         case 'OR':
           const nor1 = !(a || b);
           return {
             output: !(nor1 || nor1),
-            description: 'Implemented with two NOR gates: OR(A,B) = NOT(A NOR B).',
-            vhdlSnippet: 'signal s1: std_logic;\n...\ns1 <= not (A or B);\nZ <= not (s1 or s1);',
-            schematic: 'A,B ──[ NOR ]──(s1)──[ NOR ]── Z (A OR B)'
+            description: 'OR gate using NOR: x1 <= a nor b; y <= x1 nor x1;',
+            vhdlSnippet: `library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity OR_NOR is
+    Port ( a, b : in STD_LOGIC;
+           y : out STD_LOGIC );
+end OR_NOR;
+
+architecture Behavioral of OR_NOR is
+    signal x1 : STD_LOGIC;
+begin
+    x1 <= a nor b;
+    y  <= x1 nor x1;
+end Behavioral;`,
+            schematic: 'A,B ──[ NOR ]──(x1)──[ NOR ]── y (A OR B)'
           };
         case 'AND':
           const norA = !a;
           const norB = !b;
           return {
             output: !(norA || norB),
-            description: 'Implemented with three NOR gates: AND(A,B) = A\' NOR B\'.',
-            vhdlSnippet: 'signal na, nb: std_logic;\n...\nna <= not (A or A);\nnb <= not (B or B);\nZ <= not (na or nb);',
-            schematic: 'A ──[NOR]──(nA)\n                \\──[NOR]── Z (A AND B)\nB ──[NOR]──(nB)──/'
+            description: 'AND gate using NOR: x1 <= a nor a; x2 <= b nor b; y <= x1 nor x2;',
+            vhdlSnippet: `library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity AND_NOR is
+    Port ( a, b : in STD_LOGIC;
+           y : out STD_LOGIC );
+end AND_NOR;
+
+architecture Behavioral of AND_NOR is
+    signal x1, x2 : STD_LOGIC;
+begin
+    x1 <= a nor a;
+    x2 <= b nor b;
+    y  <= x1 nor x2;
+end Behavioral;`,
+            schematic: 'A ──[NOR]──(x1)\n                \\──[NOR]── y (A AND B)\nB ──[NOR]──(x2)──/'
           };
         case 'XOR':
-          const norSub1 = !(a || b);
-          const nx1 = !(a || norSub1);
-          const nx2 = !(b || norSub1);
-          const xnorVal = !(nx1 || nx2);
           return {
-            output: !xnorVal,
-            description: 'XOR using NOR gates: Inverted XNOR realization.',
-            vhdlSnippet: 'Z <= not xnor_signal;',
-            schematic: 'A,B ──[NOR Network]── Z (A XOR B)'
+            output: a !== b,
+            description: 'XOR gate using NOR gate network.',
+            vhdlSnippet: `library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity XOR_NOR is
+    Port ( a, b : in STD_LOGIC;
+           y : out STD_LOGIC );
+end XOR_NOR;
+
+architecture Behavioral of XOR_NOR is
+    signal x1, x2, x3 : STD_LOGIC;
+begin
+    x1 <= a nor b;
+    x2 <= a nor x1;
+    x3 <= b nor x1;
+    y  <= x2 nor x3;
+end Behavioral;`,
+            schematic: 'A,B ──[NOR Network]── y (A XOR B)'
           };
         case 'XNOR':
-          const sub1 = !(a || b);
-          const n1 = !(a || sub1);
-          const n2 = !(b || sub1);
           return {
-            output: !(n1 || n2),
-            description: 'XNOR implemented directly using 4 NOR gates.',
-            vhdlSnippet: 'signal s1, s2, s3: std_logic;\n...\ns1 <= not (A or B);\ns2 <= not (A or s1);\ns3 <= not (B or s1);\nZ <= not (s2 or s3);',
-            schematic: 'A,B ──[4-NOR Network]── Z (A XNOR B)'
+            output: a === b,
+            description: 'XNOR gate using NOR gate network.',
+            vhdlSnippet: `library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity XNOR_NOR is
+    Port ( a, b : in STD_LOGIC;
+           y : out STD_LOGIC );
+end XNOR_NOR;
+
+architecture Behavioral of XNOR_NOR is
+    signal x1, x2, x3, x4 : STD_LOGIC;
+begin
+    x1 <= a nor b;
+    x2 <= a nor x1;
+    x3 <= b nor x1;
+    x4 <= x2 nor x3;
+    y  <= x4 nor x4;
+end Behavioral;`,
+            schematic: 'A,B ──[4-NOR Network]── y (A XNOR B)'
           };
       }
     }
@@ -369,7 +467,7 @@ function UniversalGatesTab() {
         <div>
           <h2 className="text-xl font-bold text-slate-900">Universal Gates Laboratory Workbench</h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Test how universal {universalType} gates can construct any logic gate (Objective 1 & Post-Lab 1).
+            Matching exact VHDL code written in your notebook (Objective 1 & Post-Lab 1).
           </p>
         </div>
 
@@ -449,7 +547,7 @@ function UniversalGatesTab() {
                 <h3 className="text-xl font-bold text-slate-900 mt-1">{gateType} Gate Circuit</h3>
               </div>
               <div className="flex items-center space-x-2">
-                <span className="text-xs text-slate-500 font-mono">Output Z:</span>
+                <span className="text-xs text-slate-500 font-mono">Output:</span>
                 <div className={`px-4 py-1.5 rounded-lg font-mono text-sm font-bold border ${
                   output ? 'bg-emerald-50 text-emerald-700 border-emerald-300 shadow-sm' : 'bg-slate-100 text-slate-600 border-slate-200'
                 }`}>
@@ -459,8 +557,8 @@ function UniversalGatesTab() {
             </div>
 
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 flex flex-col items-center justify-center space-y-4">
-              <div className="text-xs text-slate-500 font-mono">Schematic Topology</div>
-              <div className="font-mono text-indigo-700 text-sm sm:text-base bg-white px-6 py-3 rounded-lg border border-slate-200 text-center shadow-xs">
+              <div className="text-xs text-slate-500 font-mono">Notebook Schematic Topology</div>
+              <div className="font-mono text-indigo-700 text-sm sm:text-base bg-white px-6 py-3 rounded-lg border border-slate-200 text-center shadow-xs whitespace-pre-line">
                 {schematic}
               </div>
               <p className="text-xs text-slate-600 text-center max-w-lg mt-2">
@@ -472,7 +570,7 @@ function UniversalGatesTab() {
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-slate-700 uppercase tracking-wider flex items-center space-x-1.5">
                   <Terminal className="w-3.5 h-3.5 text-indigo-600" />
-                  <span>VHDL Structural / Concurrent Model</span>
+                  <span>VHDL Code from Your Notebook</span>
                 </span>
                 <span className="text-xs text-slate-400 font-mono">IEEE.STD_LOGIC_1164</span>
               </div>
@@ -503,7 +601,7 @@ function BooleanExpressionsTab() {
         return {
           title: "Lab Objective 2: Z = A'D + A'C + AB'C'D' (NOR only)",
           expression: "Z = (not A and D) or (not A and C) or (A and not B and not C and not D)",
-          gateRequirement: "NOR gates only",
+          gateRequirement: "NOR gates only (Matching Notebook Dataflow)",
           inputs: ['A', 'B', 'C', 'D'],
           evaluate: (a: boolean, b: boolean, c: boolean, d: boolean) => {
             return (!a && d) || (!a && c) || (a && !b && !c && !d);
@@ -511,21 +609,35 @@ function BooleanExpressionsTab() {
           vhdl: `library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
-entity Exp2_NOR is
-    Port ( A, B, C, D : in STD_LOGIC;
-           Z : out STD_LOGIC );
-end Exp2_NOR;
+entity boolean_nor is
+    Port ( a, b, c, d : in STD_LOGIC;
+           z : out STD_LOGIC );
+end boolean_nor;
 
-architecture Behavioral of Exp2_NOR is
+architecture Dataflow of boolean_nor is
+    signal x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13 : STD_LOGIC;
 begin
-    Z <= not ( (not (not A or not D)) or (not (not A or not C)) or (not (A or not B or not C or not D)) );
-end Behavioral;`
+    x1 <= a nor a;
+    x2 <= c nor c;
+    x3 <= d nor d;
+    x4 <= a nor d;
+    x5 <= a nor c;
+    x6 <= x1 nor x2;
+    x7 <= x6 nor x3;
+    x8 <= x7 nor x7;
+    x9 <= x4 nor x5;
+    x10 <= x9 nor x8;
+    x11 <= x4 nor x8;
+    x12 <= x11 nor x11;
+    x13 <= x12 nor x10;
+    z <= x13 nor x13;
+end Dataflow;`
         };
       case 'exp2':
         return {
           title: "Lab Objective 3: Z = ABC + AD + C'D' (NAND only)",
           expression: "Z = (A and B and C) or (A and D) or (not C and not d)",
-          gateRequirement: "NAND gates only",
+          gateRequirement: "NAND gates only (Matching Notebook Dataflow)",
           inputs: ['A', 'B', 'C', 'D'],
           evaluate: (a: boolean, b: boolean, c: boolean, d: boolean) => {
             return (a && b && c) || (a && d) || (!c && !d);
@@ -533,15 +645,25 @@ end Behavioral;`
           vhdl: `library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
-entity Exp3_NAND is
-    Port ( A, B, C, D : in STD_LOGIC;
-           Z : out STD_LOGIC );
-end Exp3_NAND;
+entity boolean_nand is
+    Port ( a, b, c, d : in STD_LOGIC;
+           z : out STD_LOGIC );
+end boolean_nand;
 
-architecture Behavioral of Exp3_NAND is
+architecture Dataflow of boolean_nand is
+    signal x1, x2, x3, x4, x5, x6, x7, x8, x9 : STD_LOGIC;
 begin
-    Z <= not ( not(A and B and C) and not(A and D) and not(not C and not D) );
-end Behavioral;`
+    x1 <= c nand c;
+    x2 <= d nand d;
+    x3 <= a nand b;
+    x4 <= x3 nand x3;
+    x5 <= x4 nand c;
+    x6 <= a nand d;
+    x7 <= x1 nand x2;
+    x8 <= x5 nand x6;
+    x9 <= x8 nand x8;
+    z <= x9 nand x7;
+end Dataflow;`
         };
       case 'postlab2':
         return {
@@ -730,7 +852,7 @@ end Behavioral;`
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <Terminal className="w-4 h-4 text-indigo-600" />
-              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">VHDL Model Implementation</h3>
+              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">VHDL Model (Notebook Match)</h3>
             </div>
             <button
               onClick={handleCopyCode}
@@ -742,7 +864,7 @@ end Behavioral;`
           </div>
 
           <p className="text-xs text-slate-500">
-            Synthesizable VHDL entity and architecture ready for FPGA / Xilinx ISE / ModelSim simulation.
+            Synthesizable VHDL entity and architecture matching your handwritten notebook records.
           </p>
 
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 font-mono text-xs text-indigo-700 overflow-x-auto flex-1">
@@ -755,12 +877,11 @@ end Behavioral;`
 }
 
 // ---------------------------------------------------------
-// 4. ALL TRUTH TABLES & BOOLEAN EXPRESSIONS TAB (NEW)
+// 4. ALL TRUTH TABLES TAB
 // ---------------------------------------------------------
 function AllTruthTablesTab() {
   const [selectedCategory, setSelectedCategory] = useState<'obj1' | 'postlab1' | 'obj2' | 'obj3' | 'postlab2'>('obj1');
 
-  // Generate 2-input truth tables (A, B)
   const truth2Inputs = (fn: (a: boolean, b: boolean) => boolean) => {
     const rows = [];
     for (let i = 0; i < 4; i++) {
@@ -771,7 +892,6 @@ function AllTruthTablesTab() {
     return rows;
   };
 
-  // Generate 4-input truth tables (A, B, C, D)
   const truth4Inputs = (fn: (a: boolean, b: boolean, c: boolean, d: boolean) => boolean) => {
     const rows = [];
     for (let i = 0; i < 16; i++) {
@@ -787,22 +907,22 @@ function AllTruthTablesTab() {
   const obj1Gates = {
     AND: {
       name: "AND Gate using Universal NAND",
-      expression: "Y = A · B = (A NAND B) NAND (A NAND B)",
+      expression: "y <= x nand x; where x <= a nand b;",
       table: truth2Inputs((a, b) => a && b)
     },
     OR: {
       name: "OR Gate using Universal NAND",
-      expression: "Y = A + B = (A NAND A) NAND (B NAND B)",
+      expression: "x1 <= a nand a; x2 <= b nand b; y <= x1 nand x2;",
       table: truth2Inputs((a, b) => a || b)
     },
     NOT: {
       name: "NOT Gate using Universal NAND",
-      expression: "Y = A' = A NAND A",
+      expression: "x <= a nand a;",
       table: truth2Inputs((a) => !a).slice(0, 2)
     },
     XOR: {
       name: "XOR Gate using Universal NAND",
-      expression: "Y = A ⊕ B = AB' + A'B",
+      expression: "x1 <= a nand b; x2 <= a nand x1; x3 <= b nand x1; y <= x2 nand x3;",
       table: truth2Inputs((a, b) => a !== b)
     }
   };
@@ -810,40 +930,40 @@ function AllTruthTablesTab() {
   const postlab1Gates = {
     AND: {
       name: "AND Gate using Universal NOR",
-      expression: "Y = A · B = (A NOR A) NOR (B NOR B)",
+      expression: "x1 <= a nor a; x2 <= b nor b; y <= x1 nor x2;",
       table: truth2Inputs((a, b) => a && b)
     },
     OR: {
       name: "OR Gate using Universal NOR",
-      expression: "Y = A + B = (A NOR B) NOR (A NOR B)",
+      expression: "x1 <= a nor b; y <= x1 nor x1;",
       table: truth2Inputs((a, b) => a || b)
     },
     NOT: {
       name: "NOT Gate using Universal NOR",
-      expression: "Y = A' = A NOR A",
+      expression: "x <= a nor a;",
       table: truth2Inputs((a) => !a).slice(0, 2)
     },
     XOR: {
       name: "XOR Gate using Universal NOR",
-      expression: "Y = A ⊕ B = (A+B) NOR ((A NOR B) NOR (A NOR B)) ... inverted XNOR",
+      expression: "x1 <= a nor b; x2 <= a nor x1; x3 <= b nor x1; y <= x2 nor x3;",
       table: truth2Inputs((a, b) => a !== b)
     },
     XNOR: {
       name: "XNOR Gate using Universal NOR",
-      expression: "Y = A ⊙ B = AB + A'B'",
+      expression: "x1 <= a nor b; x2 <= a nor x1; x3 <= b nor x1; x4 <= x2 nor x3; y <= x4 nor x4;",
       table: truth2Inputs((a, b) => a === b)
     }
   };
 
   const obj2Data = {
     name: "Lab Objective 2: Boolean Expression using NOR Gates Only",
-    expression: "Z = A'D + A'C + AB'C'D'",
+    expression: "Z = A'D + A'C + AB'C'D' (Notebook Dataflow signals x1..x13)",
     table: truth4Inputs((a, b, c, d) => (!a && d) || (!a && c) || (a && !b && !c && !d))
   };
 
   const obj3Data = {
     name: "Lab Objective 3: Boolean Expression using NAND Gates Only",
-    expression: "Z = ABC + AD + C'D'",
+    expression: "Z = ABC + AD + C'D' (Notebook Dataflow signals x1..x9)",
     table: truth4Inputs((a, b, c, d) => (a && b && c) || (a && d) || (!c && !d))
   };
 
@@ -866,7 +986,7 @@ function AllTruthTablesTab() {
         <div>
           <h2 className="text-xl font-bold text-slate-900">All Lab Questions: Boolean Expressions & Truth Tables</h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Complete reference guide containing exact Boolean expressions and truth tables for all Lab 2 objectives and post-lab assignments.
+            Complete reference guide matching your handwritten notebook records.
           </p>
         </div>
 
@@ -914,7 +1034,6 @@ function AllTruthTablesTab() {
         </div>
       </div>
 
-      {/* Category Content */}
       {selectedCategory === 'obj1' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {Object.entries(obj1Gates).map(([key, gate]) => (
@@ -1041,7 +1160,7 @@ function AllTruthTablesTab() {
 }
 
 // ---------------------------------------------------------
-// 5. TIMING DIAGRAM & WAVEFORM SIMULATOR TAB
+// 5. TIMING DIAGRAM TAB
 // ---------------------------------------------------------
 function TimingDiagramTab() {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -1129,11 +1248,6 @@ function TimingDiagramTab() {
               <WaveformRow label="Output F (Post-Lab 2)" data={outputWaveform} currentTime={currentTimeStep} />
             </div>
           </div>
-        </div>
-
-        <div className="text-xs text-slate-500 flex items-center justify-between">
-          <span>Click any time step <code className="text-indigo-600">t0-t7</code> above to inspect state values.</span>
-          <span className="text-emerald-600 font-mono">● High (1) / ─ Low (0)</span>
         </div>
       </div>
     </div>
@@ -1267,13 +1381,13 @@ function HandwrittenNotesTab() {
 }
 
 // ---------------------------------------------------------
-// 7. AI LOGIC TUTOR & ASSISTANT TAB
+// 7. AI TUTOR TAB
 // ---------------------------------------------------------
 function AITutorTab() {
   const [messages, setMessages] = useState<Array<{ role: 'user' | 'assistant'; text: string }>>([
     {
       role: 'assistant',
-      text: "Hello! I'm your AI Digital Logic Tutor. Ask me anything about universal NAND/NOR gates, Boolean expression minimization, De Morgan's laws, or VHDL synthesis for Lab 2!"
+      text: "Hello! I'm your AI Digital Logic Tutor. Ask me anything about your VHDL code, Boolean expressions, or lab records!"
     }
   ]);
   const [inputMessage, setInputMessage] = useState<string>('');
@@ -1294,7 +1408,7 @@ function AITutorTab() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           prompt: userText,
-          context: "Lab 2: Design and Verification of Boolean Expressions Using Universal Gates in VHDL (Siksha 'O' Anusandhan University)"
+          context: "Lab 2: Design and Verification of Boolean Expressions Using Universal Gates in VHDL (Matching User's Handwritten Notebook Records)"
         })
       });
 
@@ -1352,7 +1466,7 @@ function AITutorTab() {
             type="text"
             value={inputMessage}
             onChange={(e) => setInputMessage(e.target.value)}
-            placeholder="Ask about universal gates, Karnaugh maps, or VHDL code..."
+            placeholder="Ask about your notebook VHDL code or gate expressions..."
             className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
           />
           <button
