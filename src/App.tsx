@@ -19,13 +19,14 @@ import {
   Check, 
   ChevronRight, 
   Layers, 
-  Download
+  Download,
+  Table
 } from 'lucide-react';
 
-type TabType = 'overview' | 'universal' | 'expressions' | 'timing' | 'notes' | 'tutor';
+type TabType = 'overview' | 'universal' | 'expressions' | 'tables' | 'timing' | 'notes' | 'tutor';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<TabType>('overview');
+  const [activeTab, setActiveTab] = useState<TabType>('tables');
 
   return (
     <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
@@ -64,6 +65,12 @@ export default function App() {
               label="Boolean & VHDL" 
             />
             <NavButton 
+              active={activeTab === 'tables'} 
+              onClick={() => setActiveTab('tables')} 
+              icon={<Table className="w-4 h-4" />} 
+              label="All Truth Tables" 
+            />
+            <NavButton 
               active={activeTab === 'timing'} 
               onClick={() => setActiveTab('timing')} 
               icon={<Activity className="w-4 h-4" />} 
@@ -89,6 +96,7 @@ export default function App() {
           <MobileNavButton active={activeTab === 'overview'} onClick={() => setActiveTab('overview')} label="Manual" />
           <MobileNavButton active={activeTab === 'universal'} onClick={() => setActiveTab('universal')} label="Universal" />
           <MobileNavButton active={activeTab === 'expressions'} onClick={() => setActiveTab('expressions')} label="Boolean" />
+          <MobileNavButton active={activeTab === 'tables'} onClick={() => setActiveTab('tables')} label="Truth Tables" />
           <MobileNavButton active={activeTab === 'timing'} onClick={() => setActiveTab('timing')} label="Timing" />
           <MobileNavButton active={activeTab === 'notes'} onClick={() => setActiveTab('notes')} label="My Notes" />
           <MobileNavButton active={activeTab === 'tutor'} onClick={() => setActiveTab('tutor')} label="AI Tutor" />
@@ -100,6 +108,7 @@ export default function App() {
         {activeTab === 'overview' && <LabOverviewTab />}
         {activeTab === 'universal' && <UniversalGatesTab />}
         {activeTab === 'expressions' && <BooleanExpressionsTab />}
+        {activeTab === 'tables' && <AllTruthTablesTab />}
         {activeTab === 'timing' && <TimingDiagramTab />}
         {activeTab === 'notes' && <HandwrittenNotesTab />}
         {activeTab === 'tutor' && <AITutorTab />}
@@ -117,7 +126,7 @@ function NavButton({ active, onClick, icon, label }: { active: boolean; onClick:
   return (
     <button
       onClick={onClick}
-      className={`flex items-center space-x-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-all ${
+      className={`flex items-center space-x-2 px-3 py-2 rounded-lg text-xs lg:text-sm font-medium transition-all ${
         active 
           ? 'bg-indigo-50 text-indigo-600 border border-indigo-200 shadow-xs' 
           : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -163,7 +172,6 @@ function LabOverviewTab() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Objectives Card */}
         <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
           <div className="flex items-center space-x-3 mb-4">
             <div className="p-2.5 rounded-xl bg-violet-50 text-violet-600 border border-violet-100">
@@ -187,7 +195,6 @@ function LabOverviewTab() {
           </ul>
         </div>
 
-        {/* Post Lab Card */}
         <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
           <div className="flex items-center space-x-3 mb-4">
             <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100">
@@ -208,7 +215,6 @@ function LabOverviewTab() {
         </div>
       </div>
 
-      {/* PDF Document Viewer / Embedded preview link */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
           <div className="flex items-center space-x-3">
@@ -236,7 +242,7 @@ function LabOverviewTab() {
             <FileText className="w-16 h-16 text-indigo-500/40 mb-4 animate-pulse" />
             <h4 className="text-slate-900 font-medium text-lg">Siksha 'O' Anusandhan University Lab Sheet Loaded</h4>
             <p className="text-slate-500 text-sm max-w-md mt-2">
-              The official lab manual PDF is available in the workspace. Use the interactive modules above to test truth tables, VHDL designs, and timing waveforms.
+              The official lab manual PDF is available in the workspace. Use the truth tables tab to view boolean expressions and truth tables for all questions.
             </p>
           </div>
         </div>
@@ -749,7 +755,293 @@ end Behavioral;`
 }
 
 // ---------------------------------------------------------
-// 4. TIMING DIAGRAM & WAVEFORM SIMULATOR TAB
+// 4. ALL TRUTH TABLES & BOOLEAN EXPRESSIONS TAB (NEW)
+// ---------------------------------------------------------
+function AllTruthTablesTab() {
+  const [selectedCategory, setSelectedCategory] = useState<'obj1' | 'postlab1' | 'obj2' | 'obj3' | 'postlab2'>('obj1');
+
+  // Generate 2-input truth tables (A, B)
+  const truth2Inputs = (fn: (a: boolean, b: boolean) => boolean) => {
+    const rows = [];
+    for (let i = 0; i < 4; i++) {
+      const a = Boolean((i >> 1) & 1);
+      const b = Boolean(i & 1);
+      rows.push({ a, b, out: fn(a, b), index: i });
+    }
+    return rows;
+  };
+
+  // Generate 4-input truth tables (A, B, C, D)
+  const truth4Inputs = (fn: (a: boolean, b: boolean, c: boolean, d: boolean) => boolean) => {
+    const rows = [];
+    for (let i = 0; i < 16; i++) {
+      const a = Boolean((i >> 3) & 1);
+      const b = Boolean((i >> 2) & 1);
+      const c = Boolean((i >> 1) & 1);
+      const d = Boolean(i & 1);
+      rows.push({ a, b, c, d, out: fn(a, b, c, d), index: i });
+    }
+    return rows;
+  };
+
+  const obj1Gates = {
+    AND: {
+      name: "AND Gate using Universal NAND",
+      expression: "Y = A · B = (A NAND B) NAND (A NAND B)",
+      table: truth2Inputs((a, b) => a && b)
+    },
+    OR: {
+      name: "OR Gate using Universal NAND",
+      expression: "Y = A + B = (A NAND A) NAND (B NAND B)",
+      table: truth2Inputs((a, b) => a || b)
+    },
+    NOT: {
+      name: "NOT Gate using Universal NAND",
+      expression: "Y = A' = A NAND A",
+      table: truth2Inputs((a) => !a).slice(0, 2)
+    },
+    XOR: {
+      name: "XOR Gate using Universal NAND",
+      expression: "Y = A ⊕ B = AB' + A'B",
+      table: truth2Inputs((a, b) => a !== b)
+    }
+  };
+
+  const postlab1Gates = {
+    AND: {
+      name: "AND Gate using Universal NOR",
+      expression: "Y = A · B = (A NOR A) NOR (B NOR B)",
+      table: truth2Inputs((a, b) => a && b)
+    },
+    OR: {
+      name: "OR Gate using Universal NOR",
+      expression: "Y = A + B = (A NOR B) NOR (A NOR B)",
+      table: truth2Inputs((a, b) => a || b)
+    },
+    NOT: {
+      name: "NOT Gate using Universal NOR",
+      expression: "Y = A' = A NOR A",
+      table: truth2Inputs((a) => !a).slice(0, 2)
+    },
+    XOR: {
+      name: "XOR Gate using Universal NOR",
+      expression: "Y = A ⊕ B = (A+B) NOR ((A NOR B) NOR (A NOR B)) ... inverted XNOR",
+      table: truth2Inputs((a, b) => a !== b)
+    },
+    XNOR: {
+      name: "XNOR Gate using Universal NOR",
+      expression: "Y = A ⊙ B = AB + A'B'",
+      table: truth2Inputs((a, b) => a === b)
+    }
+  };
+
+  const obj2Data = {
+    name: "Lab Objective 2: Boolean Expression using NOR Gates Only",
+    expression: "Z = A'D + A'C + AB'C'D'",
+    table: truth4Inputs((a, b, c, d) => (!a && d) || (!a && c) || (a && !b && !c && !d))
+  };
+
+  const obj3Data = {
+    name: "Lab Objective 3: Boolean Expression using NAND Gates Only",
+    expression: "Z = ABC + AD + C'D'",
+    table: truth4Inputs((a, b, c, d) => (a && b && c) || (a && d) || (!c && !d))
+  };
+
+  const postlab2Data = {
+    name: "Post-Lab 2: Minimum Two-Level SOP Function",
+    expression: "F(A,B,C,D) = BD' + B'CD + A'BC + A'BC'D' + B'D'",
+    table: truth4Inputs((a, b, c, d) => {
+      const t1 = b && !d;
+      const t2 = !b && c && d;
+      const t3 = !a && b && c;
+      const t4 = !a && b && !c && !d;
+      const t5 = !b && !d;
+      return t1 || t2 || t3 || t4 || t5;
+    })
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+        <div>
+          <h2 className="text-xl font-bold text-slate-900">All Lab Questions: Boolean Expressions & Truth Tables</h2>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            Complete reference guide containing exact Boolean expressions and truth tables for all Lab 2 objectives and post-lab assignments.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2 pt-2">
+          <button
+            onClick={() => setSelectedCategory('obj1')}
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all ${
+              selectedCategory === 'obj1' ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            Objective 1 (NAND Gates)
+          </button>
+          <button
+            onClick={() => setSelectedCategory('postlab1')}
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all ${
+              selectedCategory === 'postlab1' ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            Post-Lab 1 (NOR Gates)
+          </button>
+          <button
+            onClick={() => setSelectedCategory('obj2')}
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all ${
+              selectedCategory === 'obj2' ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            Objective 2 (NOR Expression)
+          </button>
+          <button
+            onClick={() => setSelectedCategory('obj3')}
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all ${
+              selectedCategory === 'obj3' ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            Objective 3 (NAND Expression)
+          </button>
+          <button
+            onClick={() => setSelectedCategory('postlab2')}
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all ${
+              selectedCategory === 'postlab2' ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            Post-Lab 2 (Min SOP Function)
+          </button>
+        </div>
+      </div>
+
+      {/* Category Content */}
+      {selectedCategory === 'obj1' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {Object.entries(obj1Gates).map(([key, gate]) => (
+            <div key={key} className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+              <div>
+                <span className="text-xs font-semibold text-indigo-600 font-mono uppercase">Universal NAND Realization</span>
+                <h3 className="text-lg font-bold text-slate-900 mt-0.5">{gate.name}</h3>
+                <div className="mt-2 bg-slate-50 border border-slate-200 rounded-xl p-3 font-mono text-xs text-indigo-700">
+                  {gate.expression}
+                </div>
+              </div>
+
+              <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+                <table className="w-full text-center font-mono text-xs">
+                  <thead>
+                    <tr className="bg-slate-100 text-slate-600 border-b border-slate-200">
+                      <th className="p-2.5">A</th>
+                      {key !== 'NOT' && <th className="p-2.5">B</th>}
+                      <th className="p-2.5 text-indigo-600">Output (Y)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {gate.table.map((row: any, idx: number) => (
+                      <tr key={idx} className="border-b border-slate-200/60 hover:bg-indigo-50/50">
+                        <td className="p-2">{row.a ? '1' : '0'}</td>
+                        {key !== 'NOT' && <td className="p-2">{row.b ? '1' : '0'}</td>}
+                        <td className={`p-2 font-bold ${row.out ? 'text-emerald-600' : 'text-slate-500'}`}>
+                          {row.out ? '1' : '0'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {selectedCategory === 'postlab1' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {Object.entries(postlab1Gates).map(([key, gate]) => (
+            <div key={key} className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+              <div>
+                <span className="text-xs font-semibold text-emerald-600 font-mono uppercase">Universal NOR Realization</span>
+                <h3 className="text-base font-bold text-slate-900 mt-0.5">{gate.name}</h3>
+                <div className="mt-2 bg-slate-50 border border-slate-200 rounded-xl p-3 font-mono text-xs text-emerald-700 truncate" title={gate.expression}>
+                  {gate.expression}
+                </div>
+              </div>
+
+              <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+                <table className="w-full text-center font-mono text-xs">
+                  <thead>
+                    <tr className="bg-slate-100 text-slate-600 border-b border-slate-200">
+                      <th className="p-2.5">A</th>
+                      {key !== 'NOT' && <th className="p-2.5">B</th>}
+                      <th className="p-2.5 text-emerald-600">Output (Y)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {gate.table.map((row: any, idx: number) => (
+                      <tr key={idx} className="border-b border-slate-200/60 hover:bg-emerald-50/50">
+                        <td className="p-2">{row.a ? '1' : '0'}</td>
+                        {key !== 'NOT' && <td className="p-2">{row.b ? '1' : '0'}</td>}
+                        <td className={`p-2 font-bold ${row.out ? 'text-emerald-600' : 'text-slate-500'}`}>
+                          {row.out ? '1' : '0'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {(selectedCategory === 'obj2' || selectedCategory === 'obj3' || selectedCategory === 'postlab2') && (() => {
+        const item = selectedCategory === 'obj2' ? obj2Data : selectedCategory === 'obj3' ? obj3Data : postlab2Data;
+        return (
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-6">
+            <div>
+              <span className="text-xs font-semibold text-indigo-600 font-mono uppercase">Lab Expression & Circuit</span>
+              <h3 className="text-xl font-bold text-slate-900 mt-1">{item.name}</h3>
+              <div className="mt-3 bg-slate-50 border border-slate-200 rounded-xl p-4 font-mono text-sm text-indigo-700 shadow-2xs">
+                {item.expression}
+              </div>
+            </div>
+
+            <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+              <table className="w-full text-center font-mono text-xs">
+                <thead>
+                  <tr className="bg-slate-100 text-slate-600 border-b border-slate-200">
+                    <th className="p-3">Row #</th>
+                    <th className="p-3">A</th>
+                    <th className="p-3">B</th>
+                    <th className="p-3">C</th>
+                    <th className="p-3">D</th>
+                    <th className="p-3 text-indigo-600 font-bold">Output (Z / F)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {item.table.map((row: any, idx: number) => (
+                    <tr key={idx} className={`border-b border-slate-200/60 hover:bg-indigo-50/50 ${row.out ? 'bg-indigo-50/80 text-indigo-900 font-bold' : 'text-slate-600'}`}>
+                      <td className="p-2.5 text-slate-400">{row.index}</td>
+                      <td className="p-2.5">{row.a ? '1' : '0'}</td>
+                      <td className="p-2.5">{row.b ? '1' : '0'}</td>
+                      <td className="p-2.5">{row.c ? '1' : '0'}</td>
+                      <td className="p-2.5">{row.d ? '1' : '0'}</td>
+                      <td className={`p-2.5 font-bold ${row.out ? 'text-emerald-600' : 'text-slate-400'}`}>
+                        {row.out ? '1' : '0'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        );
+      })()}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------
+// 5. TIMING DIAGRAM & WAVEFORM SIMULATOR TAB
 // ---------------------------------------------------------
 function TimingDiagramTab() {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -873,7 +1165,7 @@ function WaveformRow({ label, data, currentTime }: { label: string; data: number
 }
 
 // ---------------------------------------------------------
-// 5. HANDWRITTEN LAB NOTES TAB
+// 6. HANDWRITTEN LAB NOTES TAB
 // ---------------------------------------------------------
 function HandwrittenNotesTab() {
   const notesList = [
@@ -975,7 +1267,7 @@ function HandwrittenNotesTab() {
 }
 
 // ---------------------------------------------------------
-// 6. AI LOGIC TUTOR & ASSISTANT TAB
+// 7. AI LOGIC TUTOR & ASSISTANT TAB
 // ---------------------------------------------------------
 function AITutorTab() {
   const [messages, setMessages] = useState<Array<{ role: 'user' | 'assistant'; text: string }>>([
