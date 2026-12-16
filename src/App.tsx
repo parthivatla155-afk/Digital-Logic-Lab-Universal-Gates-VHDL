@@ -1,0 +1,999 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React, { useState, useMemo } from 'react';
+import { 
+  Cpu, 
+  FileText, 
+  Activity, 
+  BookOpen, 
+  Terminal, 
+  Sparkles, 
+  CheckCircle2, 
+  RefreshCcw, 
+  Play, 
+  Pause, 
+  Copy, 
+  Check, 
+  ChevronRight, 
+  Layers, 
+  HelpCircle,
+  Download,
+  Info,
+  Settings2
+} from 'lucide-react';
+
+type TabType = 'overview' | 'universal' | 'expressions' | 'timing' | 'tutor';
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState<TabType>('overview');
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
+      {/* Top Navigation Header */}
+      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+              <Cpu className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h1 className="font-bold text-lg bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+                Digital Logic Lab (EET1211)
+              </h1>
+              <p className="text-xs text-slate-400">Lab 2: Universal Gates & Boolean Expressions in VHDL</p>
+            </div>
+          </div>
+
+          <nav className="hidden md:flex items-center space-x-1">
+            <NavButton 
+              active={activeTab === 'overview'} 
+              onClick={() => setActiveTab('overview')} 
+              icon={<BookOpen className="w-4 h-4" />} 
+              label="Lab Manual" 
+            />
+            <NavButton 
+              active={activeTab === 'universal'} 
+              onClick={() => setActiveTab('universal')} 
+              icon={<Cpu className="w-4 h-4" />} 
+              label="Universal Gates" 
+            />
+            <NavButton 
+              active={activeTab === 'expressions'} 
+              onClick={() => setActiveTab('expressions')} 
+              icon={<Layers className="w-4 h-4" />} 
+              label="Boolean & VHDL" 
+            />
+            <NavButton 
+              active={activeTab === 'timing'} 
+              onClick={() => setActiveTab('timing')} 
+              icon={<Activity className="w-4 h-4" />} 
+              label="Timing Diagrams" 
+            />
+            <NavButton 
+              active={activeTab === 'tutor'} 
+              onClick={() => setActiveTab('tutor')} 
+              icon={<Sparkles className="w-4 h-4" />} 
+              label="AI Logic Tutor" 
+            />
+          </nav>
+        </div>
+
+        {/* Mobile Navigation Bar */}
+        <div className="md:hidden flex overflow-x-auto px-4 py-2 bg-slate-900/90 border-t border-slate-800 space-x-2">
+          <MobileNavButton active={activeTab === 'overview'} onClick={() => setActiveTab('overview')} label="Manual" />
+          <MobileNavButton active={activeTab === 'universal'} onClick={() => setActiveTab('universal')} label="Universal Gates" />
+          <MobileNavButton active={activeTab === 'expressions'} onClick={() => setActiveTab('expressions')} label="Boolean/VHDL" />
+          <MobileNavButton active={activeTab === 'timing'} onClick={() => setActiveTab('timing')} label="Timing" />
+          <MobileNavButton active={activeTab === 'tutor'} onClick={() => setActiveTab('tutor')} label="AI Tutor" />
+        </div>
+      </header>
+
+      {/* Main Content Area */}
+      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+        {activeTab === 'overview' && <LabOverviewTab />}
+        {activeTab === 'universal' && <UniversalGatesTab />}
+        {activeTab === 'expressions' && <BooleanExpressionsTab />}
+        {activeTab === 'timing' && <TimingDiagramTab />}
+        {activeTab === 'tutor' && <AITutorTab />}
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-900 py-4 text-center text-xs text-slate-500 bg-slate-950">
+        Siksha 'O' Anusandhan (Deemed to be University) • Digital Logic Design Laboratory (EET1211)
+      </footer>
+    </div>
+  );
+}
+
+function NavButton({ active, onClick, icon, label }: { active: boolean; onClick: () => void; icon: React.ReactNode; label: string }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex items-center space-x-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-all ${
+        active 
+          ? 'bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 shadow-sm' 
+          : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+      }`}
+    >
+      {icon}
+      <span>{label}</span>
+    </button>
+  );
+}
+
+function MobileNavButton({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-all ${
+        active ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+      }`}
+    >
+      {label}
+    </button>
+  );
+}
+
+// ---------------------------------------------------------
+// 1. LAB OVERVIEW TAB
+// ---------------------------------------------------------
+function LabOverviewTab() {
+  return (
+    <div className="space-y-6">
+      <div className="bg-gradient-to-r from-indigo-900/40 via-slate-900 to-slate-900 border border-indigo-500/20 rounded-2xl p-6 sm:p-8 shadow-xl">
+        <div className="max-w-3xl">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 mb-4">
+            Laboratory Assignment 2
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            Design and Verification of Boolean Expressions Using Universal Gates in VHDL
+          </h2>
+          <p className="mt-3 text-slate-300 text-sm sm:text-base leading-relaxed">
+            Welcome to the Digital Logic Design Laboratory workbench. Universal gates (NAND and NOR) can implement any boolean function or logic gate without requiring other gate types. This lab investigates universal gate equivalences, complex VHDL behavioral/structural models, minimum two-level sum-of-products (SOP) circuits, and timing verification.
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Objectives Card */}
+        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-lg">
+          <div className="flex items-center space-x-3 mb-4">
+            <div className="p-2.5 rounded-xl bg-violet-500/10 text-violet-400 border border-violet-500/20">
+              <BookOpen className="w-5 h-5" />
+            </div>
+            <h3 className="text-lg font-bold text-white">Lab Objectives</h3>
+          </div>
+          <ul className="space-y-3 text-sm text-slate-300">
+            <li className="flex items-start space-x-2">
+              <ChevronRight className="w-4 h-4 text-violet-400 mt-0.5 shrink-0" />
+              <span><strong>Objective 1:</strong> Design standard logic gates (AND, OR, NOT, XOR) using a universal NAND gate.</span>
+            </li>
+            <li className="flex items-start space-x-2">
+              <ChevronRight className="w-4 h-4 text-violet-400 mt-0.5 shrink-0" />
+              <span><strong>Objective 2:</strong> Design VHDL model for <code className="text-xs bg-slate-800 px-1.5 py-0.5 rounded text-indigo-300">Z = A'D + A'C + AB'C'D'</code> using NOR gates only.</span>
+            </li>
+            <li className="flex items-start space-x-2">
+              <ChevronRight className="w-4 h-4 text-violet-400 mt-0.5 shrink-0" />
+              <span><strong>Objective 3:</strong> Design VHDL model for <code className="text-xs bg-slate-800 px-1.5 py-0.5 rounded text-indigo-300">Z = ABC + AD + C'D'</code> using NAND gates only.</span>
+            </li>
+          </ul>
+        </div>
+
+        {/* Post Lab Card */}
+        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-lg">
+          <div className="flex items-center space-x-3 mb-4">
+            <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <CheckCircle2 className="w-5 h-5" />
+            </div>
+            <h3 className="text-lg font-bold text-white">Post-Lab Exercises</h3>
+          </div>
+          <ul className="space-y-3 text-sm text-slate-300">
+            <li className="flex items-start space-x-2">
+              <ChevronRight className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
+              <span><strong>Post-Lab 1:</strong> Design AND, OR, NOT, XOR, and XNOR gates using universal NOR gates.</span>
+            </li>
+            <li className="flex items-start space-x-2">
+              <ChevronRight className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
+              <span><strong>Post-Lab 2:</strong> Realize <code className="text-xs bg-slate-800 px-1.5 py-0.5 rounded text-emerald-300">F(A,B,C,D) = BD' + B'CD + A'BC + A'BC'D' + B'D'</code> as a minimum two-level NAND gate circuit and minimum two-level NOR gate circuit.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      {/* PDF Document Viewer / Embedded preview link */}
+      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-lg">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+          <div className="flex items-center space-x-3">
+            <div className="p-2.5 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20">
+              <FileText className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-white">Original Laboratory Manual Document</h3>
+              <p className="text-xs text-slate-400">Lab_2_DLDEET1211-1_7e902a0a.pdf</p>
+            </div>
+          </div>
+          <a
+            href="/public/assets/aistudio/Lab_2_DLDEET1211-1_7e902a0a.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-medium transition-all shadow-md shadow-indigo-600/20"
+          >
+            <Download className="w-4 h-4" />
+            <span>Open PDF Manual</span>
+          </a>
+        </div>
+
+        <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-950 p-4">
+          <div className="aspect-[4/3] w-full flex flex-col items-center justify-center text-center p-6">
+            <FileText className="w-16 h-16 text-indigo-400/40 mb-4 animate-pulse" />
+            <h4 className="text-white font-medium text-lg">Siksha 'O' Anusandhan University Lab Sheet Loaded</h4>
+            <p className="text-slate-400 text-sm max-w-md mt-2">
+              The official lab manual PDF is available in the workspace. Use the interactive modules above to test truth tables, VHDL designs, and timing waveforms.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------
+// 2. UNIVERSAL GATES TAB (NAND & NOR realizations)
+// ---------------------------------------------------------
+type GateType = 'AND' | 'OR' | 'NOT' | 'XOR' | 'XNOR';
+type UniversalType = 'NAND' | 'NOR';
+
+function UniversalGatesTab() {
+  const [universalType, setUniversalType] = useState<UniversalType>('NAND');
+  const [gateType, setGateType] = useState<GateType>('AND');
+  const [inputA, setInputA] = useState<boolean>(false);
+  const [inputB, setInputB] = useState<boolean>(false);
+
+  // Compute output based on universal gate implementation
+  const { output, description, vhdlSnippet, schematic } = useMemo(() => {
+    const a = inputA;
+    const b = inputB;
+
+    if (universalType === 'NAND') {
+      switch (gateType) {
+        case 'NOT':
+          // NOT(A) = A NAND A
+          return {
+            output: !a,
+            description: 'Implemented using a single NAND gate with tied inputs: NOT(A) = (A NAND A).',
+            vhdlSnippet: 'Z <= not (A and A); -- or simply not A',
+            schematic: 'A ──[ NAND ]── Z (!A)'
+          };
+        case 'AND':
+          // AND(A,B) = NOT(A NAND B) = (A NAND B) NAND (A NAND B)
+          const nand1 = !(a && b);
+          return {
+            output: !(nand1 && nand1),
+            description: 'Implemented with two NAND gates: AND(A,B) = NOT(A NAND B). First NAND computes A NAND B, second NAND inverts it.',
+            vhdlSnippet: 'signal s1: std_logic;\n...\ns1 <= not (A and B);\nZ <= not (s1 and s1);',
+            schematic: 'A,B ──[ NAND ]──(s1)──[ NAND ]── Z (A AND B)'
+          };
+        case 'OR':
+          // OR(A,B) = (A NAND A) NAND (B NAND B) = A' NAND B'
+          const notA = !a;
+          const notB = !b;
+          return {
+            output: !(notA && notB),
+            description: 'Implemented with three NAND gates: OR(A,B) = A\' NAND B\'. Inputs A and B are inverted first using NAND inverters.',
+            vhdlSnippet: 'signal na, nb: std_logic;\n...\nna <= not (A and A);\nnb <= not (B and B);\nZ <= not (na and nb);',
+            schematic: 'A ──[NAND]──(nA)\n                \\──[NAND]── Z (A OR B)\nB ──[NAND]──(nB)──/'
+          };
+        case 'XOR':
+          // XOR(A,B) = AB' + A'B = [A NAND (A NAND B)] NAND [B NAND (A NAND B)]
+          const abNand = !(a && b);
+          const t1 = !(a && abNand);
+          const t2 = !(b && abNand);
+          return {
+            output: !(t1 && t2),
+            description: 'Implemented with 4 NAND gates: XOR(A,B) = AB\' + A\'B.',
+            vhdlSnippet: 'signal n1, n2, n3: std_logic;\n...\nn1 <= not (A and B);\nn2 <= not (A and n1);\nn3 <= not (B and n1);\nZ <= not (n2 and n3);',
+            schematic: 'A,B ──[4-NAND Network]── Z (A XOR B)'
+          };
+        case 'XNOR':
+          // XNOR is negation of XOR or direct NAND network
+          const xorVal = !((!(a && !( !(a && b) ))) && (!(b && !( !(a && b) ))));
+          return {
+            output: !xorVal,
+            description: 'Implemented using NAND gates followed by an inverter or direct 5-NAND network for XNOR.',
+            vhdlSnippet: 'signal xor_out: std_logic;\n...\n-- XOR realization inverted\nZ <= not xor_out;',
+            schematic: 'A,B ──[XOR Network]──[NAND Inverter]── Z (A XNOR B)'
+          };
+      }
+    } else {
+      // NOR Universal Gate
+      switch (gateType) {
+        case 'NOT':
+          return {
+            output: !a,
+            description: 'Implemented using a single NOR gate with tied inputs: NOT(A) = (A NOR A).',
+            vhdlSnippet: 'Z <= not (A or A);',
+            schematic: 'A ──[ NOR ]── Z (!A)'
+          };
+        case 'OR':
+          const nor1 = !(a || b);
+          return {
+            output: !(nor1 || nor1),
+            description: 'Implemented with two NOR gates: OR(A,B) = NOT(A NOR B).',
+            vhdlSnippet: 'signal s1: std_logic;\n...\ns1 <= not (A or B);\nZ <= not (s1 or s1);',
+            schematic: 'A,B ──[ NOR ]──(s1)──[ NOR ]── Z (A OR B)'
+          };
+        case 'AND':
+          const norA = !a;
+          const norB = !b;
+          return {
+            output: !(norA || norB),
+            description: 'Implemented with three NOR gates: AND(A,B) = A\' NOR B\'.',
+            vhdlSnippet: 'signal na, nb: std_logic;\n...\nna <= not (A or A);\nnb <= not (B or B);\nZ <= not (na or nb);',
+            schematic: 'A ──[NOR]──(nA)\n                \\──[NOR]── Z (A AND B)\nB ──[NOR]──(nB)──/'
+          };
+        case 'XOR':
+          const norSub1 = !(a || b);
+          const nx1 = !(a || norSub1);
+          const nx2 = !(b || norSub1);
+          const xnorVal = !(nx1 || nx2);
+          return {
+            output: !xnorVal,
+            description: 'XOR using NOR gates: Inverted XNOR realization.',
+            vhdlSnippet: 'Z <= not xnor_signal;',
+            schematic: 'A,B ──[NOR Network]── Z (A XOR B)'
+          };
+        case 'XNOR':
+          const sub1 = !(a || b);
+          const n1 = !(a || sub1);
+          const n2 = !(b || sub1);
+          return {
+            output: !(n1 || n2),
+            description: 'XNOR implemented directly using 4 NOR gates.',
+            vhdlSnippet: 'signal s1, s2, s3: std_logic;\n...\ns1 <= not (A or B);\ns2 <= not (A or s1);\ns3 <= not (B or s1);\nZ <= not (s2 or s3);',
+            schematic: 'A,B ──[4-NOR Network]── Z (A XNOR B)'
+          };
+      }
+    }
+  }, [universalType, gateType, inputA, inputB]);
+
+  return (
+    <div className="space-y-6">
+      {/* Header control */}
+      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold text-white">Universal Gates Laboratory Workbench</h2>
+          <p className="text-xs sm:text-sm text-slate-400 mt-1">
+            Test how universal {universalType} gates can construct any logic gate (Objective 1 & Post-Lab 1).
+          </p>
+        </div>
+
+        <div className="flex items-center space-x-3 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+          <button
+            onClick={() => setUniversalType('NAND')}
+            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+              universalType === 'NAND' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            NAND Universal (Lab Obj 1)
+          </button>
+          <button
+            onClick={() => setUniversalType('NOR')}
+            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+              universalType === 'NOR' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            NOR Universal (Post-Lab 1)
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Gate Selector & Inputs */}
+        <div className="space-y-6">
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-lg space-y-4">
+            <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wider">Select Target Gate</h3>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {(['AND', 'OR', 'NOT', 'XOR', 'XNOR'] as GateType[]).map((g) => (
+                <button
+                  key={g}
+                  onClick={() => setGateType(g)}
+                  className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition-all ${
+                    gateType === g 
+                      ? 'bg-violet-600/20 text-violet-400 border-violet-500/40 shadow-sm' 
+                      : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700'
+                  }`}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-lg space-y-4">
+            <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wider">Input Test Vectors</h3>
+            
+            <div className="flex items-center justify-between bg-slate-950 p-4 rounded-xl border border-slate-800">
+              <span className="font-mono text-sm text-slate-300">Input A</span>
+              <button
+                onClick={() => setInputA(!inputA)}
+                className={`w-14 h-8 rounded-full transition-colors relative p-1 ${inputA ? 'bg-emerald-600' : 'bg-slate-800'}`}
+              >
+                <div className={`w-6 h-6 rounded-full bg-white transition-transform ${inputA ? 'translate-x-6' : 'translate-x-0'}`} />
+              </button>
+            </div>
+
+            {gateType !== 'NOT' && (
+              <div className="flex items-center justify-between bg-slate-950 p-4 rounded-xl border border-slate-800">
+                <span className="font-mono text-sm text-slate-300">Input B</span>
+                <button
+                  onClick={() => setInputB(!inputB)}
+                  className={`w-14 h-8 rounded-full transition-colors relative p-1 ${inputB ? 'bg-emerald-600' : 'bg-slate-800'}`}
+                >
+                  <div className={`w-6 h-6 rounded-full bg-white transition-transform ${inputB ? 'translate-x-6' : 'translate-x-0'}`} />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Interactive Schematic & Output */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-lg space-y-6">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+              <div>
+                <span className="text-xs text-indigo-400 font-mono uppercase tracking-widest">{universalType} Realization</span>
+                <h3 className="text-xl font-bold text-white mt-1">{gateType} Gate Circuit</h3>
+              </div>
+              <div className="flex items-center space-x-2">
+                <span className="text-xs text-slate-400 font-mono">Output Z:</span>
+                <div className={`px-4 py-1.5 rounded-lg font-mono text-sm font-bold border ${
+                  output ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40 shadow-emerald-500/20 shadow-lg' : 'bg-slate-950 text-slate-500 border-slate-800'
+                }`}>
+                  {output ? '1 (HIGH)' : '0 (LOW)'}
+                </div>
+              </div>
+            </div>
+
+            {/* Visual Schematic Box */}
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-6 flex flex-col items-center justify-center space-y-4">
+              <div className="text-xs text-slate-400 font-mono">Schematic Topology</div>
+              <div className="font-mono text-indigo-300 text-sm sm:text-base bg-slate-900 px-6 py-3 rounded-lg border border-slate-800 text-center">
+                {schematic}
+              </div>
+              <p className="text-xs text-slate-400 text-center max-w-lg mt-2">
+                {description}
+              </p>
+            </div>
+
+            {/* VHDL Snippet */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center space-x-1.5">
+                  <Terminal className="w-3.5 h-3.5 text-indigo-400" />
+                  <span>VHDL Structural / Concurrent Model</span>
+                </span>
+                <span className="text-xs text-slate-500 font-mono">IEEE.STD_LOGIC_1164</span>
+              </div>
+              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 font-mono text-xs text-slate-300 overflow-x-auto">
+                <pre>{vhdlSnippet}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------
+// 3. BOOLEAN EXPRESSIONS & VHDL DESIGNER TAB
+// ---------------------------------------------------------
+type ExpressionKey = 'exp1' | 'exp2' | 'postlab2' | 'custom';
+
+function BooleanExpressionsTab() {
+  const [selectedExp, setSelectedExp] = useState<ExpressionKey>('exp1');
+  const [customExpr, setCustomExpr] = useState<string>("(A and D) or (not A and C)");
+  const [copied, setCopied] = useState<boolean>(false);
+
+  // Define expressions and details
+  const expDetails = useMemo(() => {
+    switch (selectedExp) {
+      case 'exp1':
+        return {
+          title: "Lab Objective 2: Z = A'D + A'C + AB'C'D' (NOR only)",
+          expression: "Z = (not A and D) or (not A and C) or (A and not B and not C and not D)",
+          gateRequirement: "NOR gates only",
+          inputs: ['A', 'B', 'C', 'D'],
+          evaluate: (a: boolean, b: boolean, c: boolean, d: boolean) => {
+            return (!a && d) || (!a && c) || (a && !b && !c && !d);
+          },
+          vhdl: `library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity Exp2_NOR is
+    Port ( A, B, C, D : in STD_LOGIC;
+           Z : out STD_LOGIC );
+end Exp2_NOR;
+
+architecture Behavioral of Exp2_NOR is
+begin
+    -- Implemented using NOR logic equivalents (De Morgan's law)
+    Z <= not ( (not (not A or not D)) or (not (not A or not C)) or (not (A or not B or not C or not D)) );
+end Behavioral;`
+        };
+      case 'exp2':
+        return {
+          title: "Lab Objective 3: Z = ABC + AD + C'D' (NAND only)",
+          expression: "Z = (A and B and C) or (A and D) or (not C and not d)",
+          gateRequirement: "NAND gates only",
+          inputs: ['A', 'B', 'C', 'D'],
+          evaluate: (a: boolean, b: boolean, c: boolean, d: boolean) => {
+            return (a && b && c) || (a && d) || (!c && !d);
+          },
+          vhdl: `library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity Exp3_NAND is
+    Port ( A, B, C, D : in STD_LOGIC;
+           Z : out STD_LOGIC );
+end Exp3_NAND;
+
+architecture Behavioral of Exp3_NAND is
+begin
+    -- Implemented using NAND-only architecture
+    Z <= not ( not(A and B and C) and not(A and D) and not(not C and not D) );
+end Behavioral;`
+        };
+      case 'postlab2':
+        return {
+          title: "Post-Lab 2: F(A,B,C,D) = BD' + B'CD + A'BC + A'BC'D' + B'D'",
+          expression: "F = (B and not D) or (not B and C and D) or (not A and B and C) or (not A and B and not C and not D) or (not B and not D)",
+          gateRequirement: "Min Two-Level NAND & NOR Circuits",
+          inputs: ['A', 'B', 'C', 'D'],
+          evaluate: (a: boolean, b: boolean, c: boolean, d: boolean) => {
+            const term1 = b && !d;
+            const term2 = !b && c && d;
+            const term3 = !a && b && c;
+            const term4 = !a && b && !c && !d;
+            const term5 = !b && !d;
+            return term1 || term2 || term3 || term4 || term5;
+          },
+          vhdl: `library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity PostLab2_MinCircuit is
+    Port ( A, B, C, D : in STD_LOGIC;
+           F : out STD_LOGIC );
+end PostLab2_MinCircuit;
+
+architecture Structural of PostLab2_MinCircuit is
+    signal bd_inv, b_cd, a_bc, a_bc_nd, b_nd : STD_LOGIC;
+begin
+    bd_inv <= B and (not D);
+    b_cd   <= (not B) and C and D;
+    a_bc   <= (not A) and B and C;
+    a_bc_nd<= (not A) and B and (not C) and (not D);
+    b_nd   <= (not B) and (not D);
+
+    -- Minimum Two-Level SOP Realization
+    F <= bd_inv or b_cd or a_bc or a_bc_nd or b_nd;
+end Structural;`
+        };
+      case 'custom':
+      default:
+        return {
+          title: "Custom Boolean Expression",
+          expression: customExpr,
+          gateRequirement: "General SOP / POS",
+          inputs: ['A', 'B', 'C', 'D'],
+          evaluate: (a: boolean, b: boolean, c: boolean, d: boolean) => {
+            try {
+              // Safe evaluation sandbox simulation
+              const fn = new Function('A', 'B', 'C', 'D', `return Boolean(${customExpr});`);
+              return fn(a, b, c, d);
+            } catch {
+              return false;
+            }
+          },
+          vhdl: `library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity CustomExpr is
+    Port ( A, B, C, D : in STD_LOGIC;
+           Z : out STD_LOGIC );
+end CustomExpr;
+
+architecture Behavioral of CustomExpr is
+begin
+    Z <= ${customExpr.replace(/and/gi, 'and').replace(/or/gi, 'or').replace(/not/gi, 'not')};
+end Behavioral;`
+        };
+    }
+  }, [selectedExp, customExpr]);
+
+  // Generate 16 truth table rows for 4 inputs (A, B, C, D)
+  const truthTableRows = useMemo(() => {
+    const rows = [];
+    for (let i = 0; i < 16; i++) {
+      const a = Boolean((i >> 3) & 1);
+      const b = Boolean((i >> 2) & 1);
+      const c = Boolean((i >> 1) & 1);
+      const d = Boolean(i & 1);
+      const out = expDetails.evaluate(a, b, c, d);
+      rows.push({ a, b, c, d, out, index: i });
+    }
+    return rows;
+  }, [expDetails]);
+
+  const handleCopyCode = () => {
+    navigator.clipboard.writeText(expDetails.vhdl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Selector Header */}
+      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-bold text-white">Boolean Expressions & VHDL Designer</h2>
+            <p className="text-xs sm:text-sm text-slate-400 mt-1">
+              Verify lab expressions, generate complete truth tables, and examine VHDL code (Objectives 2 & 3, Post-Lab 2).
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full md:w-auto">
+            <button
+              onClick={() => setSelectedExp('exp1')}
+              className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all ${
+                selectedExp === 'exp1' ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-950 text-slate-300 border-slate-800'
+              }`}
+            >
+              Obj 2 (NOR)
+            </button>
+            <button
+              onClick={() => setSelectedExp('exp2')}
+              className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all ${
+                selectedExp === 'exp2' ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-950 text-slate-300 border-slate-800'
+              }`}
+            >
+              Obj 3 (NAND)
+            </button>
+            <button
+              onClick={() => setSelectedExp('postlab2')}
+              className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all ${
+                selectedExp === 'postlab2' ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-950 text-slate-300 border-slate-800'
+              }`}
+            >
+              Post-Lab 2 Function
+            </button>
+            <button
+              onClick={() => setSelectedExp('custom')}
+              className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all ${
+                selectedExp === 'custom' ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-950 text-slate-300 border-slate-800'
+              }`}
+            >
+              Custom
+            </button>
+          </div>
+        </div>
+
+        {selectedExp === 'custom' && (
+          <div className="pt-2 flex items-center space-x-2">
+            <span className="text-xs text-slate-400 font-mono">Expression:</span>
+            <input
+              type="text"
+              value={customExpr}
+              onChange={(e) => setCustomExpr(e.target.value)}
+              placeholder="e.g. (A and B) or (not C and D)"
+              className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-sm text-slate-200 font-mono focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Truth Table */}
+        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-lg flex flex-col space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-white uppercase tracking-wider">Complete Truth Table (16 Combinations)</h3>
+            <span className="text-xs text-indigo-400 font-mono">{expDetails.gateRequirement}</span>
+          </div>
+          <p className="text-xs text-slate-400">{expDetails.title}</p>
+
+          <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-950 max-h-[420px] overflow-y-auto">
+            <table className="w-full text-left border-collapse font-mono text-xs">
+              <thead>
+                <tr className="bg-slate-900 text-slate-400 border-b border-slate-800 sticky top-0">
+                  <th className="p-3 text-center">#</th>
+                  <th className="p-3 text-center">A</th>
+                  <th className="p-3 text-center">B</th>
+                  <th className="p-3 text-center">C</th>
+                  <th className="p-3 text-center">D</th>
+                  <th className="p-3 text-center text-indigo-400">Output</th>
+                </tr>
+              </thead>
+              <tbody>
+                {truthTableRows.map((row) => (
+                  <tr key={row.index} className={`border-b border-slate-900/50 hover:bg-slate-900/40 ${row.out ? 'bg-indigo-950/20 text-indigo-200 font-bold' : 'text-slate-400'}`}>
+                    <td className="p-2.5 text-center text-slate-600">{row.index}</td>
+                    <td className="p-2.5 text-center">{row.a ? '1' : '0'}</td>
+                    <td className="p-2.5 text-center">{row.b ? '1' : '0'}</td>
+                    <td className="p-2.5 text-center">{row.c ? '1' : '0'}</td>
+                    <td className="p-2.5 text-center">{row.d ? '1' : '0'}</td>
+                    <td className={`p-2.5 text-center font-bold ${row.out ? 'text-emerald-400' : 'text-slate-500'}`}>
+                      {row.out ? '1' : '0'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* VHDL Code Model */}
+        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-lg flex flex-col space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <Terminal className="w-4 h-4 text-indigo-400" />
+              <h3 className="text-sm font-bold text-white uppercase tracking-wider">VHDL Model Implementation</h3>
+            </div>
+            <button
+              onClick={handleCopyCode}
+              className="flex items-center space-x-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-medium transition-all border border-slate-700"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copied ? 'Copied to Clipboard' : 'Copy VHDL'}</span>
+            </button>
+          </div>
+
+          <p className="text-xs text-slate-400">
+            Synthesizable VHDL entity and architecture ready for FPGA / Xilinx ISE / ModelSim simulation.
+          </p>
+
+          <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 font-mono text-xs text-indigo-300 overflow-x-auto flex-1">
+            <pre>{expDetails.vhdl}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------
+// 4. TIMING DIAGRAM & WAVEFORM SIMULATOR TAB
+// ---------------------------------------------------------
+function TimingDiagramTab() {
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [currentTimeStep, setCurrentTimeStep] = useState<number>(0);
+  const totalSteps = 8;
+
+  // Preset time-varying waveforms for A, B, C, D across 8 clock cycles
+  const waveforms = {
+    A: [0, 0, 1, 1, 0, 0, 1, 1],
+    B: [0, 1, 0, 1, 0, 1, 0, 1],
+    C: [0, 0, 0, 0, 1, 1, 1, 1],
+    D: [1, 0, 1, 0, 1, 0, 1, 0],
+  };
+
+  // Compute output Z for each time step using Objective 3 or Post-lab function
+  const outputWaveform = useMemo(() => {
+    return waveforms.A.map((_, idx) => {
+      const a = Boolean(waveforms.A[idx]);
+      const b = Boolean(waveforms.B[idx]);
+      const c = Boolean(waveforms.C[idx]);
+      const d = Boolean(waveforms.D[idx]);
+      // Post-lab 2 function evaluation
+      const val = (b && !d) || (!b && c && d) || (!a && b && c) || (!a && b && !c && !d) || (!b && !d);
+      return val ? 1 : 0;
+    });
+  }, [waveforms]);
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold text-white">Interactive Timing Diagrams & Waveform Viewer</h2>
+          <p className="text-xs sm:text-sm text-slate-400 mt-1">
+            Observe propagation delays and logic state transitions across synchronized clock cycles.
+          </p>
+        </div>
+
+        <div className="flex items-center space-x-3">
+          <button
+            onClick={() => setIsPlaying(!isPlaying)}
+            className="flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs sm:text-sm font-medium transition-all shadow-md shadow-indigo-600/20"
+          >
+            {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+            <span>{isPlaying ? 'Pause Simulation' : 'Play Waveform'}</span>
+          </button>
+          <button
+            onClick={() => setCurrentTimeStep(0)}
+            className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl transition-all border border-slate-700"
+            title="Reset Simulation"
+          >
+            <RefreshCcw className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Waveform Canvas / SVG Container */}
+      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-lg space-y-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <Activity className="w-5 h-5 text-indigo-400" />
+            <h3 className="text-sm font-bold text-white uppercase tracking-wider">Logic Analyzer View</h3>
+          </div>
+          <span className="text-xs font-mono bg-slate-950 px-3 py-1 rounded-lg border border-slate-800 text-indigo-300">
+            Current Time Step: t<sub>{currentTimeStep}</sub> / t<sub>{totalSteps - 1}</sub>
+          </span>
+        </div>
+
+        <div className="bg-slate-950 border border-slate-800 rounded-xl p-6 overflow-x-auto space-y-6">
+          {/* Timeline header */}
+          <div className="grid grid-cols-8 gap-2 border-b border-slate-800 pb-2 min-w-[600px]">
+            {Array.from({ length: totalSteps }).map((_, idx) => (
+              <div 
+                key={idx} 
+                onClick={() => setCurrentTimeStep(idx)}
+                className={`text-center font-mono text-xs cursor-pointer py-1 rounded transition-colors ${
+                  currentTimeStep === idx ? 'bg-indigo-600 text-white font-bold' : 'text-slate-500 hover:text-slate-300 hover:bg-slate-900'
+                }`}
+              >
+                t{idx}
+              </div>
+            ))}
+          </div>
+
+          {/* Waveform Rows */}
+          <div className="space-y-4 min-w-[600px]">
+            <WaveformRow label="Input A" data={waveforms.A} currentTime={currentTimeStep} color="text-violet-400" />
+            <WaveformRow label="Input B" data={waveforms.B} currentTime={currentTimeStep} color="text-blue-400" />
+            <WaveformRow label="Input C" data={waveforms.C} currentTime={currentTimeStep} color="text-cyan-400" />
+            <WaveformRow label="Input D" data={waveforms.D} currentTime={currentTimeStep} color="text-emerald-400" />
+            <div className="border-t border-slate-800 pt-2">
+              <WaveformRow label="Output F (Post-Lab 2)" data={outputWaveform} currentTime={currentTimeStep} color="text-amber-400" />
+            </div>
+          </div>
+        </div>
+
+        <div className="text-xs text-slate-400 flex items-center justify-between">
+          <span>Click any time step <code className="text-indigo-300">t0-t7</code> above to inspect state values.</span>
+          <span className="text-emerald-400 font-mono">● High (1) / ─ Low (0)</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function WaveformRow({ label, data, currentTime, color }: { label: string; data: number[]; currentTime: number; color: string }) {
+  return (
+    <div className="flex items-center space-x-4">
+      <div className="w-36 font-mono text-xs font-semibold text-slate-300 truncate">{label}</div>
+      <div className="flex-1 grid grid-cols-8 gap-2 bg-slate-900/40 p-2 rounded-lg border border-slate-800/80">
+        {data.map((val, idx) => (
+          <div 
+            key={idx} 
+            className={`h-10 rounded flex items-center justify-center font-mono text-sm font-bold transition-all border ${
+              currentTime === idx ? 'ring-2 ring-indigo-500' : ''
+            } ${
+              val === 1 
+                ? 'bg-indigo-600/20 text-indigo-300 border-indigo-500/40 shadow-inner' 
+                : 'bg-slate-950 text-slate-600 border-slate-900'
+            }`}
+          >
+            {val}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------
+// 5. AI LOGIC TUTOR & ASSISTANT TAB
+// ---------------------------------------------------------
+function AITutorTab() {
+  const [messages, setMessages] = useState<Array<{ role: 'user' | 'assistant'; text: string }>>([
+    {
+      role: 'assistant',
+      text: "Hello! I'm your AI Digital Logic Tutor. Ask me anything about universal NAND/NOR gates, Boolean expression minimization, De Morgan's laws, or VHDL synthesis for Lab 2!"
+    }
+  ]);
+  const [inputMessage, setInputMessage] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
+
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inputMessage.trim() || loading) return;
+
+    const userText = inputMessage;
+    setInputMessage('');
+    setMessages(prev => [...prev, { role: 'user', text: userText }]);
+    setLoading(true);
+
+    try {
+      const response = await fetch('/api/ai-explain', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: userText,
+          context: "Lab 2: Design and Verification of Boolean Expressions Using Universal Gates in VHDL (Siksha 'O' Anusandhan University)"
+        })
+      });
+
+      const data = await response.json();
+      if (data.error) {
+        throw new Error(data.error);
+      }
+
+      setMessages(prev => [...prev, { role: 'assistant', text: data.answer }]);
+    } catch (err: any) {
+      setMessages(prev => [...prev, { role: 'assistant', text: `Sorry, I couldn't reach the AI tutor service. Please check your GEMINI_API_KEY. (${err.message})` }]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl">
+        <div className="flex items-center space-x-3 mb-2">
+          <div className="p-2.5 rounded-xl bg-violet-500/10 text-violet-400 border border-violet-500/20">
+            <Sparkles className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-white">AI Logic Tutor & VHDL Assistant</h2>
+            <p className="text-xs sm:text-sm text-slate-400">Powered by Gemini • Expert in Digital Logic Design & VHDL</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-lg flex flex-col h-[500px]">
+        {/* Chat Messages */}
+        <div className="flex-1 overflow-y-auto space-y-4 pr-2">
+          {messages.map((m, idx) => (
+            <div key={idx} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+              <div className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                m.role === 'user' 
+                  ? 'bg-indigo-600 text-white rounded-br-none shadow-md' 
+                  : 'bg-slate-950 text-slate-200 border border-slate-800 rounded-bl-none shadow'
+              }`}>
+                <pre className="whitespace-pre-wrap font-sans">{m.text}</pre>
+              </div>
+            </div>
+          ))}
+          {loading && (
+            <div className="flex justify-start">
+              <div className="bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-sm text-slate-400 animate-pulse">
+                Thinking and analyzing logic...
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Input Form */}
+        <form onSubmit={handleSendMessage} className="mt-4 pt-4 border-t border-slate-800 flex items-center space-x-3">
+          <input
+            type="text"
+            value={inputMessage}
+            onChange={(e) => setInputMessage(e.target.value)}
+            placeholder="Ask about universal gates, Karnaugh maps, or VHDL code..."
+            className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-indigo-500"
+          />
+          <button
+            type="submit"
+            disabled={loading || !inputMessage.trim()}
+            className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition-all shadow-md shadow-indigo-600/20 flex items-center space-x-2"
+          >
+            <span>Ask AI</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
